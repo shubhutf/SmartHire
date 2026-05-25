@@ -1,0 +1,13 @@
+SMARTHIRE ML ENSEMBLE TRAINING LOG
+==================================
+Training Samples: 800
+Fit Candidate Count: 282 (35.2%)
+
+CROSS-VALIDATION RESULTS (5-Fold Strategy):
+- Logistic Regression: 95.25% accuracy
+- Random Forest: 93.62% accuracy
+
+ENSEMBLE HYPERPARAMETERS:
+- Model type: Soft-Voting Classifier
+- Weighted Ensembling: 40% Logistic Regression / 60% Random Forest
+- Final Full Training Set Accuracy: 97.12%
