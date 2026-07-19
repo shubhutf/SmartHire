@@ -1,14 +1,14 @@
 # SmartHire: AI-Powered Resume Screening & Candidate Ranking System
 
-SmartHire is a full-stack, production-grade Machine Learning web application designed to automate resume screening, predict candidate-job fit, and deliver explainable ranking analytics. 
+SmartHire is a full-stack Machine Learning web application designed to automate resume screening, estimate candidate-job fit, and provide explainable ranking insights.
 
-Recruiters get a centralized command center to post job descriptions, batch-upload resume PDFs, and review candidates sorted by ensembled ML alignment probability. Each score is backed by an interactive **Explainable AI (XAI)** report revealing exactly why a candidate scored what they did. Candidates also receive a public, self-service sandbox portal to parse their fit ratio and receive actionable gap-analysis feedback.
+Recruiters get a centralized dashboard to post job descriptions, batch-upload resume PDFs, and review candidates sorted by ML-based alignment scores. Each score is accompanied by an interactive **Explainable AI (XAI)** report showing the key factors that influenced the prediction. Candidates also have access to a self-service portal where they can evaluate their resume against a job description and receive actionable gap-analysis feedback.
 
 ---
 
 ## 🏗️ System Architecture
 
-SmartHire implements a decoupled three-tier architecture that guarantees structural separation of concerns:
+SmartHire implements a decoupled three-tier architecture that provides clear separation of concerns:
 
 ```mermaid
 graph TD
@@ -38,27 +38,35 @@ graph TD
 ```
 
 ### Core Architecture Components:
-1. **Frontend Client (React + Vite + Recharts)**: Single Page Application styled using premium glassmorphism design tokens, micro-hover states, standard theme-switching (dark/light), and custom Recharts visual impact graphs.
-2. **Web API backend (Express.js + SQLite)**: Directs session authentication (JWT), parses uploaded PDFs via stream buffers (`pdf-parse`), manages candidate data persistence (relational SQLite), and forwards content to the Python service.
-3. **ML Inference Service (Flask + Scikit-Learn)**: Cleans text strings, extracts skills matching a curated technical taxonomy, isolates years of experience via regex date-range and pattern models, scales education tiers, runs a pre-trained soft-voting classifier, and generates mathematical local feature contributions (SHAP-style).
+1. **Frontend Client (React + Vite + Recharts)**: Single Page Application styled with a glassmorphism-inspired UI, dark/light theme support, responsive components, and interactive Recharts visualizations.
+
+2. **Web API Backend (Express.js + SQLite)**: Handles JWT-based authentication, processes uploaded PDFs using `pdf-parse`, manages candidate data with SQLite, and forwards processed information to the Python ML service.
+
+3. **ML Inference Service (Flask + Scikit-Learn)**: Cleans text, extracts skills using a predefined technical skills dictionary, identifies years of experience through regex-based parsing, scales education levels, runs a pre-trained soft-voting classifier, and generates feature contribution explanations inspired by SHAP concepts.
 
 ---
 
 ## 🧠 ML Pipeline & Feature Engineering
 
-Real candidate-job matching requires structured, multidimensional feature extraction. SmartHire extracts five primary engineered vectors:
+Real candidate-job matching requires structured, multidimensional feature extraction. SmartHire extracts five primary engineered features:
 
-* **TF-IDF Cosine Similarity**: Measures overall textual alignment and keyword semantic density between the candidate's resume and target Job Description (JD).
-* **Skills Taxonomy Overlap**: Searches for exact word-boundary matches from a curated dictionary of 60+ core tech skills (Languages, frameworks, databases, DevOps tools). Computes `(Resume Skills ∩ JD Skills) / (Total JD Skills)`.
-* **Years of Experience Ratio**: Extracted via regex pattern blocks (e.g. `\d+\+?\s*years\s*exp`) and work history date ranges (e.g. `2018 - 2022`). Normalizes candidate experience against required job experience.
-* **Education Rank Ratio**: Identifies degrees and standardizes them into levels: PhD (`4`), Master's (`3`), Bachelor's (`2`), High School (`1`).
-* **Seniority Mismatch**: Measures experience deficits to penalize candidates who are severely under-qualified for a senior position.
+* **TF-IDF Cosine Similarity**: Measures overall textual alignment and keyword similarity between the candidate's resume and the target Job Description (JD).
 
-### Ensemble Classifier & Accuracy:
-SmartHire trains both a **Logistic Regression** and a **Random Forest Classifier** on a calibrated synthetic dataset, evaluating them via 5-Fold Stratified Cross-Validation:
+* **Skills Taxonomy Overlap**: Searches for exact word-boundary matches from a predefined dictionary of 60+ technical skills (languages, frameworks, databases, and DevOps tools). Computes `(Resume Skills ∩ JD Skills) / (Total JD Skills)`.
+
+* **Years of Experience Ratio**: Extracted using regex patterns (e.g. `\d+\+?\s*years\s*exp`) and work-history date ranges (e.g. `2018 - 2022`). Normalizes candidate experience against the job requirement.
+
+* **Education Rank Ratio**: Maps education levels into standardized categories: PhD (`4`), Master's (`3`), Bachelor's (`2`), High School (`1`).
+
+* **Seniority Mismatch**: Measures experience gaps to reduce scores for candidates whose experience is significantly below the job requirement.
+
+### Ensemble Classifier & Evaluation
+
+SmartHire trains both a **Logistic Regression** and a **Random Forest Classifier** using a synthetic dataset created for training and evaluation. The models are evaluated using 5-Fold Stratified Cross-Validation.
+
 * **Logistic Regression CV Accuracy**: `95.25%`
 * **Random Forest CV Accuracy**: `93.62%`
-* **Soft-Voting Ensemble (0.4 LR + 0.6 RF)**: Fits a joint ensembled model achieving a final training accuracy of **`97.12%`**.
+* **Soft-Voting Ensemble (0.4 LR + 0.6 RF)**: Final ensemble model accuracy: **`97.12%`**
 
 ---
 
@@ -69,7 +77,7 @@ SMARTHIRE/
 ├── ml/                       # Python Flask ML Service
 │   ├── app.py                # Flask API Server (Port 5000)
 │   ├── pipeline.py           # Feature extraction & SHAP explainer
-│   ├── train.py              # Calibration dataset & ensemble trainer
+│   ├── train.py              # Dataset preparation & ensemble model training
 │   ├── notebook.ipynb        # Jupyter analysis notebook
 │   ├── model.joblib          # Serialized voting model pipeline
 │   └── requirements.txt      # Python dependencies
@@ -89,8 +97,8 @@ SMARTHIRE/
 │   │   │   ├── CandidatePortal.jsx      # Sandbox scan & gap analyser
 │   │   │   ├── ComparisonView.jsx       # Side-by-side Recharts charts
 │   │   │   └── ExplainabilityCard.jsx   # Recharts waterfall impact bars
-│   │   ├── App.jsx           # Client router state manager
-│   │   ├── index.css         # Glassmorphic custom CSS property rules
+│   │   ├── App.jsx               # Main application router
+│   │   ├── index.css             # Glassmorphism-inspired custom styles
 │   │   └── main.jsx          # Vite React bootstrap
 │   ├── package.json          # Recharts, Lucide, Axios dependencies
 │   └── vite.config.js        # Vite compilation options
@@ -165,8 +173,9 @@ Follow these steps to launch the entire SmartHire application stack locally:
 ## ⚡ Interactive Testing Presets
 
 To make evaluation frictionless, the **Auth Screen** contains **1-Click Interactive Presets** at the bottom of the form:
-* **⚡ Demo Recruiter**: Instantly logs you into the recruiter dashboard where you can publish positions, drag-and-drop batch resume files, click rows to review ensembled XAI bars, and select candidates to compare.
-* **⚡ Demo Candidate**: Accesses the public candidate sandbox where you can paste Job Descriptions and paste/upload resumes to analyze matching gaps and receive recommendations.
+* **⚡ Demo Recruiter**: Instantly logs you into the recruiter dashboard where you can create job postings, upload multiple resumes, review ranked candidates with XAI explanations, and compare shortlisted candidates.
+
+* **⚡ Demo Candidate**: Opens the candidate portal where users can paste job descriptions and upload resumes to evaluate their match and receive improvement suggestions.
 
 ---
 
